@@ -1,16 +1,25 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "yesterdaysgroceries",
+  "title": "Yesterday’s Groceries",
+  "description": "Fill a grocery basket at historical Canadian prices. Print a period receipt or hide the date and see if you can guess the year.",
+  "category": "money",
+  "tags": [
+    "groceries",
+    "Canada",
+    "inflation",
+    "food",
+    "history",
+    "receipts",
+    "quiz",
+    "prices"
+  ],
+  "icon": "wallet",
+  "url": "/yesterdaysgroceries/",
+  "source": "https://github.com/jsdyer/yesterdaysgroceries",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "reference",
+    "detail": "Statistics Canada urban food surveys, national monthly retail prices and annual all-items CPI."
   }
 }
