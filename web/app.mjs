@@ -1,3 +1,4 @@
+import { pantryLink, inflationLink, validPantryReceipt } from "./connections.mjs";
 import {
   $,
   el,
@@ -252,6 +253,18 @@ async function main() {
           "sub",
         ),
       );
+    if (b.lines.length && b.total !== null && other !== null) {
+      const pantry = pantryLink(id, period, c, q);
+      if (pantry)
+        cmp.append(box("p", "", link("See each price change in Pantry Prices →", pantry)));
+    }
+    const purchasingPower = inflationLink(b.total, period, c);
+    if (purchasingPower) {
+      const target = period.slice(0, 4) === c.slice(0, 4) ? "the latest month" : c.slice(0, 4);
+      cmp.append(box("p", "", link("Convert this receipt to " + target +
+        " with Inflation Basket →", purchasingPower)));
+      cmp.append(el("p", "Uses Canadian all-items CPI for the receipt year. Only the amount and years travel in the link.", "sub"));
+    }
     const totals = periods.map((k) => basket(d.periods[k], q).total),
       max = Math.max(1, ...totals);
     $("caption").textContent =
@@ -381,7 +394,15 @@ async function main() {
   $("period").onchange = $("compare").onchange = draw;
   $("filter").oninput = products;
   $("shelf").onchange = () => setup();
-  setup(true);
+  const imported = params.get("via") === "pantryprices";
+  const matched = !imported || validPantryReceipt(params, data, cfg.maxQuantity);
+  setup(matched);
+  if (!matched) {
+    q = {};
+    products();
+    draw();
+    $("description").textContent = "We couldn’t match the complete Pantry Prices basket. No items were imported.";
+  }
   ready(() => ({
     s: id,
     p: $("period").value,
@@ -391,5 +412,6 @@ async function main() {
       .map((r) => r.join("."))
       .join(","),
   }));
+  if (imported && matched) $("receipt").scrollIntoView({block: "start"});
 }
 main().catch(fail);

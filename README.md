@@ -6,7 +6,14 @@ Fill a grocery basket at historical Canadian prices. Print a period receipt or h
 
 <!-- coolcode:guide -->
 Build a period receipt or play Guess the year. In the Year Book collection one of each matched package totals $3.15 in 1935 and $55.04 in 2008. The supermarket offers 51 groceries from January 1995 to February 2022.
+Open a compatible receipt in Pantry Prices to check each item’s change. For the 1935 Year Book basket, compare the $55.04 grocery bill in 2008 with $49.57 of equivalent buying power in Inflation Basket.
 <!-- /coolcode:guide -->
+
+### Follow a receipt
+
+Pantry Prices can break down both dates for shared historical packages. The link appears only for a complete basket that fits a single Pantry Prices table. That excludes dates spanning its two urban tables, 1914–1959 and 1960–1970. The earlier retail survey uses exact Statistics Canada vector IDs. Dates, shelf and package counts travel in the URL fragment. Incoming baskets from Pantry Prices must match every item at both dates.
+
+Inflation Basket receives only the first total in thousandths of a dollar and the two years in a URL fragment. When both dates fall in one year it opens the latest published month as the comparison. The destination uses historical all-items CPI. Keep `web/connections.mjs` in sync with the two receiving tools and check `node --test tests/connections.test.mjs` after extending the shared package list.
 
 ## Sources and interpretation
 

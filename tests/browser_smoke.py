@@ -15,6 +15,8 @@ def exercise(page,url):
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.select_option('#shelf','yearbook')
     assert '$3.15' in page.inner_text('#receipt') and '$55.04' in page.inner_text('#comparebox')
+    assert page.locator('#comparebox a[href*="pantryprices/"]').count()==1
+    assert page.locator('#comparebox a[href*="inflation-basket/"]').first.get_attribute("href").endswith("#receipt=3150&from=1935&to=2008")
     page.click('#play')
     assert page.locator('#choices button').count()==4 and not page.locator('#receipt a').count()
     page.locator('#choices button').first.click()
@@ -26,6 +28,7 @@ def exercise(page,url):
     assert '2 ×' in page.inner_text('#receipt')
     page.click('#clear')
     assert 'Add a grocery' in page.inner_text('#receipt')
+    assert not page.locator('#comparebox a[href*="inflation-basket/"]').count()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     before=page.inner_text("#receipt")
     page.click('#share')
