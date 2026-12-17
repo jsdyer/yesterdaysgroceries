@@ -3,7 +3,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 import os,threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 ROOT=Path(__file__).resolve().parents[1]
 def exercise(page,url):
     errors=[]
@@ -36,6 +36,17 @@ def exercise(page,url):
     page.reload(wait_until='domcontentloaded',timeout=90000)
     page.locator('#work').wait_for(timeout=45000)
     assert page.inner_text("#receipt")==before
+    # Open two different shared receipts in the same tab and go back.
+    base=url.split('#')[0]
+    page.goto(base+'#via=pantryprices&s=yearbook&p=1935&c=2008&q=bacon.2,eggs.1,butter.1')
+    expect(page.locator('#receipt .total')).to_contain_text('$1.95')
+    page.goto(base+'#s=yearbook&p=1935&c=2008')
+    expect(page.locator('#receipt .total')).to_contain_text('$3.15')
+    page.go_back()
+    expect(page.locator('#receipt .total')).to_contain_text('$1.95')
+    page.goto(base+'#via=pantryprices&s=yearbook&p=1935&c=2008&q=bacon.2,unknown.1')
+    expect(page.locator('#description')).to_contain_text('No items were imported')
+    assert not page.locator('#comparebox a[href*="inflation-basket/"]').count()
     assert not errors,errors
 if __name__=='__main__':
     live=os.environ.get('LIVE_URL')

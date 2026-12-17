@@ -9,7 +9,6 @@ import {
   read,
   ready,
   fail,
-  params,
 } from "./common.mjs";
 import {
   basket,
@@ -39,7 +38,7 @@ async function main() {
       await Promise.all(ids.map(async (k) => [k, await read(k)])),
     );
   const base = Object.keys(cpi).sort().at(-1);
-  let id = ids.includes(params.get("s")) ? params.get("s") : cfg.default,
+  let id = cfg.default,
     q = {},
     periods = [],
     game = null,
@@ -53,21 +52,21 @@ async function main() {
   function defaults(k) {
     return Object.fromEntries(cfg.shelves[k][2].map((key) => [key, 1]));
   }
-  function setup(initial = false) {
+  function setup(params = null) {
     id = $("shelf").value;
     periods = Object.keys(data[id].periods).sort();
     options(
       $("period"),
       periods.map((k) => [k, date(k)]),
-      (initial && params.get("p")) || cfg.shelves[id][1],
+      (params && params.get("p")) || cfg.shelves[id][1],
     );
     options(
       $("compare"),
       periods.map((k) => [k, date(k)]),
-      (initial && params.get("c")) || periods.at(-1),
+      (params && params.get("c")) || periods.at(-1),
     );
     q =
-      initial && params.has("q")
+      params && params.has("q")
         ? quantities(params.get("q"), data[id].items, cfg.maxQuantity)
         : defaults(id);
     $("filter").value = "";
@@ -394,15 +393,29 @@ async function main() {
   $("period").onchange = $("compare").onchange = draw;
   $("filter").oninput = products;
   $("shelf").onchange = () => setup();
-  const imported = params.get("via") === "pantryprices";
-  const matched = !imported || validPantryReceipt(params, data, cfg.maxQuantity);
-  setup(matched);
-  if (!matched) {
-    q = {};
-    products();
-    draw();
-    $("description").textContent = "We couldn’t match the complete Pantry Prices basket. No items were imported.";
+  function openReceipt(params) {
+    game = null;
+    $("shared").textContent = "";
+    $("shelf").value = ids.includes(params.get("s")) ? params.get("s") : cfg.default;
+    const imported = params.get("via") === "pantryprices";
+    const matched = !imported || validPantryReceipt(params, data, cfg.maxQuantity);
+    setup(matched ? params : null);
+    if (!matched) {
+      q = {};
+      products();
+      draw();
+      $("description").textContent = "We couldn’t match the complete Pantry Prices basket. No items were imported.";
+    }
+    return imported && matched;
   }
+  // Pasting another receipt into this tab changes only the fragment.
+  const scrollToReceipt = () => $("receipt").scrollIntoView({block: "start"});
+  window.addEventListener("hashchange", () => {
+    const next = new URLSearchParams(location.hash.slice(1));
+    if (location.hash && !next.has("s") && !next.has("via")) return;
+    if (openReceipt(next)) scrollToReceipt();
+  });
+  const imported = openReceipt(new URLSearchParams(location.hash.slice(1)));
   ready(() => ({
     s: id,
     p: $("period").value,
@@ -412,6 +425,6 @@ async function main() {
       .map((r) => r.join("."))
       .join(","),
   }));
-  if (imported && matched) $("receipt").scrollIntoView({block: "start"});
+  if (imported) scrollToReceipt();
 }
 main().catch(fail);
